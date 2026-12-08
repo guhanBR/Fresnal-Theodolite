@@ -369,9 +369,11 @@
     if (closest && closest.aligned) {
       gameState.inst.lockedTargetId = closest.target.id;
       Sound.lock();
+      R.triggerEffect('success');
       UI.showToast(`Target ${closest.target.id} locked! (${closest.quality}% alignment)`, 'success');
     } else {
       Sound.error();
+      R.triggerEffect('error');
       UI.showToast('Crosshair not aligned with any target.', 'error');
     }
   }

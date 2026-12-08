@@ -10,6 +10,11 @@ window.Fresnal.Renderer = (function () {
   // Hitboxes returned each frame for mouse interaction
   let stationHitboxes = [];
   let tripodDragBox = null;
+  let effectState = { type: null, startMs: 0 };
+
+  function triggerEffect(type) {
+    effectState = { type, startMs: performance.now() };
+  }
 
   function render(ctx, width, height, state) {
     const { level, inst, targets, closest, dragTripod } = state;
@@ -59,6 +64,21 @@ window.Fresnal.Renderer = (function () {
     // Optical Reticle / Eyepiece Zoom Overlay
     if (inst.instrumentMounted && inst.reticleZoom) {
       drawEyepieceOverlay(ctx, width, height, inst, targets, closest);
+    }
+
+    // Success / Error Flash Animation
+    if (effectState.type) {
+      const elapsed = (performance.now() - effectState.startMs) / 450;
+      if (elapsed >= 1) {
+        effectState.type = null;
+      } else {
+        const alpha = (1 - elapsed) * 0.45;
+        ctx.save();
+        ctx.strokeStyle = effectState.type === 'success' ? `rgba(34, 197, 94, ${alpha})` : `rgba(239, 68, 68, ${alpha})`;
+        ctx.lineWidth = 10;
+        ctx.strokeRect(5, 5, width - 10, height - 10);
+        ctx.restore();
+      }
     }
   }
 
@@ -600,6 +620,7 @@ window.Fresnal.Renderer = (function () {
 
   return {
     render,
-    getHitboxes
+    getHitboxes,
+    triggerEffect
   };
 })();
