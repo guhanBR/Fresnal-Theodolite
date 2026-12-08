@@ -451,19 +451,47 @@ window.Fresnal.UI = (function () {
         <br/>
         <span style="color:var(--text-muted)">ΔH = D × tan(α) + HI − HT</span>
       </div>
+      <div class="input-group">
+        <label>Horizontal Distance D (m) — Given: 80.0 m</label>
+        <input type="number" step="0.1" id="l3-dist" class="text-input" value="${data.distInput ?? '80.0'}" />
+      </div>
       ${renderCalculatorHTML()}
       <div class="input-group">
         <label>Calculated Elevation Difference ΔH (m)</label>
         <input type="number" step="0.01" id="l3-answer" class="text-input" placeholder="e.g. 27.07" />
+        <small id="l3-live-feedback" style="color:var(--text-muted); font-size:0.75rem;">Enter ΔH to see real-time plausibility check.</small>
       </div>
       <button class="btn btn-primary btn-sm" id="l3-submit">Submit Elevation (Enter)</button>
     `;
 
     bindCalculator(panel);
+    const distEl = panel.querySelector('#l3-dist');
+    const ansEl = panel.querySelector('#l3-answer');
+    const fbEl = panel.querySelector('#l3-live-feedback');
+
+    distEl.addEventListener('input', () => {
+      data.distInput = distEl.value;
+    });
+
+    ansEl.addEventListener('input', () => {
+      const val = parseFloat(ansEl.value);
+      if (!Number.isFinite(val)) {
+        fbEl.textContent = 'Enter a numeric elevation difference in meters.';
+        fbEl.style.color = 'var(--text-muted)';
+      } else if (val <= 0) {
+        fbEl.textContent = 'Check sign: TOWER-1 is above the horizon (+α), so ΔH should be positive.';
+        fbEl.style.color = 'var(--warning)';
+      } else {
+        fbEl.textContent = `Ready to submit ΔH = ${val.toFixed(2)} m.`;
+        fbEl.style.color = 'var(--cyan-lcd)';
+      }
+    });
+
     panel.querySelector('#l3-use-alpha')?.addEventListener('click', () => {
       const calcInput = panel.querySelector('#sci-calc-input');
+      const dVal = parseFloat(distEl.value) || 80;
       if (calcInput && data.vtAngle !== null) {
-        calcInput.value = `80*tan(${data.vtAngle.toFixed(2)})+1.55-1.25`;
+        calcInput.value = `${dVal}*tan(${data.vtAngle.toFixed(2)})+1.55-1.25`;
       }
     });
     panel.querySelector('#l3-rec-vt').addEventListener('click', handlers.onRecordVerticalL3);
