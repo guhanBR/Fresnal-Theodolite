@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-navy-950 text-slate-100 font-sans selection:bg-cyan-500/30 selection:text-cyan-200;
+  }
+}
+
+.maritime-panel {
+  @apply bg-navy-900/80 backdrop-blur-md border border-cyan-500/20 rounded-xl shadow-xl;
+}
+
+.btn-ocean {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-semibold bg-gradient-to-r from-cyan-500 to-ocean-500 text-navy-950 hover:from-cyan-400 hover:to-cyan-500 transition-all shadow-lg shadow-cyan-500/20 disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-gold {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-semibold bg-gradient-to-r from-beacon-gold to-beacon-amber text-navy-950 hover:brightness-110 transition-all shadow-lg shadow-amber-500/20 disabled:opacity-50;
+}
+
+.btn-ghost-navy {
+  @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium border border-slate-600/50 text-slate-200 hover:bg-navy-800 hover:border-cyan-400/50 transition-all;
+}
