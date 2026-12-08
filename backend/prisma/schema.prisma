@@ -1,0 +1,211 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PLAYER
+  ADMIN
+}
+
+enum SessionStatus {
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  ABANDONED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique @db.VarChar(50)
+  email        String   @unique @db.VarChar(120)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  role         Role     @default(PLAYER)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  progress     GameProgress[]
+  sessions     GameSession[]
+  achievements UserAchievement[]
+  settings     PlayerSettings?
+  checkpoints  GameCheckpoint[]
+  attempts     LevelAttempt[]
+  statistics   PlayerStatistics?
+  calibrations InstrumentCalibration[]
+
+  @@index([role])
+  @@map("users")
+}
+
+model Level {
+  id          Int     @id @default(autoincrement())
+  levelNumber Int     @unique @map("level_number")
+  levelName   String  @map("level_name") @db.VarChar(100)
+  description String  @db.Text
+  difficulty  String  @db.VarChar(40)
+  isActive    Boolean @default(true) @map("is_active")
+
+  progress     GameProgress[]
+  sessions     GameSession[]
+  checkpoints  GameCheckpoint[]
+  attempts     LevelAttempt[]
+  calibrations InstrumentCalibration[]
+
+  @@index([isActive])
+  @@map("levels")
+}
+
+model GameProgress {
+  id             Int       @id @default(autoincrement())
+  userId         Int       @map("user_id")
+  levelId        Int       @map("level_id")
+  isUnlocked     Boolean   @default(false) @map("is_unlocked")
+  isCompleted    Boolean   @default(false) @map("is_completed")
+  highestScore   Int       @default(0) @map("highest_score")
+  bestTime       Int?      @map("best_time")
+  completionDate DateTime? @map("completion_date")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level Level @relation(fields: [levelId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, levelId])
+  @@index([userId])
+  @@index([levelId])
+  @@map("game_progress")
+}
+
+model GameSession {
+  id             Int           @id @default(autoincrement())
+  userId         Int           @map("user_id")
+  levelId        Int           @map("level_id")
+  score          Int           @default(0)
+  accuracy       Float         @default(0)
+  completionTime Int           @default(0) @map("completion_time")
+  mistakes       Int           @default(0)
+  status         SessionStatus @default(IN_PROGRESS)
+  playedAt       DateTime      @default(now()) @map("played_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level Level @relation(fields: [levelId], references: [id], onDelete: Cascade)
+
+  @@index([userId, playedAt])
+  @@index([levelId, score])
+  @@map("game_sessions")
+}
+
+model Achievement {
+  id              Int    @id @default(autoincrement())
+  achievementName String @unique @map("achievement_name") @db.VarChar(100)
+  description     String @db.Text
+  points          Int    @default(50)
+
+  users UserAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @map("user_id")
+  achievementId Int      @map("achievement_id")
+  unlockedAt    DateTime @default(now()) @map("unlocked_at")
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+  @@index([userId])
+  @@map("user_achievements")
+}
+
+model PlayerSettings {
+  id                 Int     @id @default(autoincrement())
+  userId             Int     @unique @map("user_id")
+  soundEnabled       Boolean @default(true) @map("sound_enabled")
+  musicEnabled       Boolean @default(true) @map("music_enabled")
+  difficulty         String  @default("medium") @db.VarChar(30)
+  controlPreferences Json?   @map("control_preferences")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("player_settings")
+}
+
+model GameCheckpoint {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @map("user_id")
+  levelId        Int      @map("level_id")
+  checkpointData Json     @map("checkpoint_data")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level Level @relation(fields: [levelId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, levelId])
+  @@index([userId])
+  @@map("game_checkpoints")
+}
+
+model LevelAttempt {
+  id               Int      @id @default(autoincrement())
+  userId           Int      @map("user_id")
+  levelId          Int      @map("level_id")
+  attemptNumber    Int      @map("attempt_number")
+  score            Int      @default(0)
+  accuracy         Float    @default(0)
+  completionStatus String   @map("completion_status") @db.VarChar(30)
+  attemptedAt      DateTime @default(now()) @map("attempted_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level Level @relation(fields: [levelId], references: [id], onDelete: Cascade)
+
+  @@index([userId, levelId])
+  @@map("level_attempts")
+}
+
+model PlayerStatistics {
+  id                   Int   @id @default(autoincrement())
+  userId               Int   @unique @map("user_id")
+  totalPlaytime        Int   @default(0) @map("total_playtime")
+  totalAttempts        Int   @default(0) @map("total_attempts")
+  totalCompletedLevels Int   @default(0) @map("total_completed_levels")
+  averageAccuracy      Float @default(0) @map("average_accuracy")
+  totalPoints          Int   @default(0) @map("total_points")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([totalPoints])
+  @@map("player_statistics")
+}
+
+model InstrumentCalibration {
+  id                  Int      @id @default(autoincrement())
+  userId              Int      @map("user_id")
+  levelId             Int      @map("level_id")
+  horizontalOffset    Float    @default(0) @map("horizontal_offset")
+  verticalOffset      Float    @default(0) @map("vertical_offset")
+  calibrationAccuracy Float    @default(100) @map("calibration_accuracy")
+  calibratedAt        DateTime @default(now()) @map("calibrated_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  level Level @relation(fields: [levelId], references: [id], onDelete: Cascade)
+
+  @@index([userId, levelId])
+  @@map("instrument_calibration")
+}
+
+model DailyChallenge {
+  id            Int      @id @default(autoincrement())
+  challengeName String   @map("challenge_name") @db.VarChar(120)
+  description   String   @db.Text
+  challengeDate DateTime @map("challenge_date")
+  rewardPoints  Int      @default(150) @map("reward_points")
+  isActive      Boolean  @default(true) @map("is_active")
+
+  @@index([isActive, challengeDate])
+  @@map("daily_challenges")
+}
