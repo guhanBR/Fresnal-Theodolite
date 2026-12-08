@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRESNAL THEODOLITE (SIMULATION)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- ==================== MAIN MENU ==================== -->
+    <section id="screen-menu" class="screen active" aria-label="Main Menu">
+      <div class="menu-bg-illustration" aria-hidden="true">
+        <svg viewBox="0 0 600 600" class="theodolite-hero-svg">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0f2537" stop-opacity="0.1" />
+              <stop offset="100%" stop-color="#1e6b45" stop-opacity="0.35" />
+            </linearGradient>
+            <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e2e8f0" />
+              <stop offset="50%" stop-color="#94a3b8" />
+              <stop offset="100%" stop-color="#475569" />
+            </linearGradient>
+            <linearGradient id="orangeGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fb923c" />
+              <stop offset="100%" stop-color="#ea580c" />
+            </linearGradient>
+          </defs>
+          <!-- Subtle grid & compass ring -->
+          <circle cx="300" cy="270" r="220" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2" stroke-dasharray="8 6" />
+          <circle cx="300" cy="270" r="170" fill="none" stroke="rgba(249,115,22,0.18)" stroke-width="1.5" />
+          <!-- Tripod legs -->
+          <line x1="270" y1="340" x2="150" y2="570" stroke="#ea580c" stroke-width="14" stroke-linecap="round" />
+          <line x1="270" y1="340" x2="150" y2="570" stroke="#fed7aa" stroke-width="4" stroke-linecap="round" opacity="0.5" />
+          <line x1="330" y1="340" x2="450" y2="570" stroke="#ea580c" stroke-width="14" stroke-linecap="round" />
+          <line x1="300" y1="345" x2="300" y2="580" stroke="#9a3412" stroke-width="12" stroke-linecap="round" />
+          <!-- Plumb bob -->
+          <line x1="300" y1="350" x2="300" y2="480" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3" />
+          <polygon points="292,480 308,480 300,502" fill="#f97316" />
+          <!-- Tripod head & Tribrach -->
+          <rect x="245" y="325" width="110" height="22" rx="5" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+          <rect x="260" y="305" width="80" height="20" rx="4" fill="#334155" />
+          <!-- Foot screws -->
+          <circle cx="272" cy="315" r="7" fill="#0f172a" stroke="#94a3b8" stroke-width="2" />
+          <circle cx="328" cy="315" r="7" fill="#0f172a" stroke="#94a3b8" stroke-width="2" />
+          <!-- Alidade / Standards -->
+          <path d="M255 305 L265 180 L290 180 L290 305 Z" fill="url(#orangeGrad)" />
+          <path d="M345 305 L335 180 L310 180 L310 305 Z" fill="url(#orangeGrad)" />
+          <rect x="260" y="265" width="80" height="40" rx="4" fill="#0f2537" stroke="#38bdf8" stroke-width="1.5" />
+          <rect x="270" y="273" width="60" height="22" rx="2" fill="#0c4a6e" />
+          <text x="300" y="288" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="11">042°18'30"</text>
+          <!-- Telescope -->
+          <g transform="rotate(-12 300 205)">
+            <rect x="200" y="185" width="205" height="40" rx="6" fill="url(#metalGrad)" stroke="#1e293b" stroke-width="2" />
+            <rect x="180" y="191" width="24" height="28" rx="3" fill="#0f172a" />
+            <rect x="400" y="180" width="20" height="50" rx="3" fill="#1e293b" />
+            <ellipse cx="420" cy="205" rx="4" ry="22" fill="#38bdf8" opacity="0.65" />
+            <!-- Sighting collimator -->
+            <polygon points="290,185 315,185 308,173 297,173" fill="#f97316" />
+          </g>
+          <!-- Crosshair reticle decoration -->
+          <line x1="420" y1="205" x2="540" y2="178" stroke="#22c55e" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.6" />
+          <circle cx="540" cy="178" r="18" fill="none" stroke="#22c55e" stroke-width="2" opacity="0.7" />
+          <line x1="518" y1="178" x2="562" y2="178" stroke="#22c55e" stroke-width="1.5" opacity="0.7" />
+          <line x1="540" y1="156" x2="540" y2="200" stroke="#22c55e" stroke-width="1.5" opacity="0.7" />
+        </svg>
+      </div>
+
+      <div class="menu-content">
+        <div class="brand-badge">PRECISION LAND SURVEYING TRAINER</div>
+        <h1 class="game-title">FRESNAL THEODOLITE</h1>
+        <p class="game-subtitle">2D Surveying Simulation</p>
+
+        <div class="menu-progress-pill" id="menu-progress-pill">
+          <span>Campaign Progress: <strong id="menu-progress-text">0 / 4 Levels</strong></span>
+          <div class="mini-progress-track">
+            <div class="mini-progress-fill" id="menu-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <nav class="menu-buttons" aria-label="Main Navigation">
+          <button id="btn-start-game" class="btn btn-primary btn-lg">
+            <span class="btn-icon">▶</span> Start Game
+          </button>
+          <button id="btn-level-select" class="btn btn-secondary">
+            <span class="btn-icon">🗺</span> Level Selection
+          </button>
+          <button id="btn-how-to-play" class="btn btn-secondary">
+            <span class="btn-icon">📘</span> How to Play
+          </button>
+          <button id="btn-instructions" class="btn btn-secondary">
+            <span class="btn-icon">📐</span> Surveying Instructions
+          </button>
+          <button id="btn-settings" class="btn btn-secondary">
+            <span class="btn-icon">⚙</span> Settings
+          </button>
+          <button id="btn-exit-restart" class="btn btn-ghost">
+            <span class="btn-icon">↻</span> Exit / Restart
+          </button>
+        </nav>
+
+        <footer class="menu-footer">
+          <span>Controls: Mouse Drag / Click • A/D &amp; W/S or Arrows • Space to Lock • Enter to Submit</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL SELECTION ==================== -->
+    <section id="screen-levels" class="screen" aria-label="Level Selection">
+      <header class="screen-header">
+        <button class="btn btn-back" data-nav="menu">← Back to Menu</button>
+        <h2>Level Selection</h2>
+        <div class="overall-progress-box">
+          <span>Overall Completion: <strong id="levels-progress-pct">0%</strong></span>
+          <div class="progress-track">
+            <div class="progress-fill" id="levels-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </header>
+      <div class="levels-grid" id="levels-grid">
+        <!-- Populated dynamically by ui.js -->
+      </div>
+    </section>
+
+    <!-- ==================== HOW TO PLAY ==================== -->
+    <section id="screen-howto" class="screen" aria-label="How to Play">
+      <header class="screen-header">
+        <button class="btn btn-back" data-nav="menu">← Back to Menu</button>
+        <h2>How to Play</h2>
+        <button class="btn btn-primary btn-sm" id="btn-howto-start">Jump Into Level 1 →</button>
+      </header>
+      <div class="doc-container">
+        <div class="doc-grid">
+          <article class="doc-card">
+            <h3>1. What is a Theodolite?</h3>
+            <p>
+              A <strong>theodolite</strong> is a precision optical surveying instrument used to measure both
+              <strong>horizontal angles</strong> (azimuth/bearing differences) and <strong>vertical angles</strong>
+              (elevation or depression angles) with high accuracy. It is fundamental to land surveying, civil
+              engineering, construction layout, and topographic mapping.
+            </p>
+          </article>
+
+          <article class="doc-card">
+            <h3>2. Major Components</h3>
+            <ul class="styled-list">
+              <li><strong>Tripod &amp; Plumb Bob:</strong> Provides a stable base centered directly over the survey station marker.</li>
+              <li><strong>Tribrach &amp; Foot Screws (A, B, C):</strong> Three levelling screws used to center the circular and plate bubble levels.</li>
+              <li><strong>Horizontal &amp; Vertical Circles:</strong> Graduated protractors read digitally in Degrees, Minutes, Seconds (<code>° ′ ″</code>).</li>
+              <li><strong>Telescope (Eyepiece &amp; Objective):</strong> Magnifies distant targets and aligns them with the precision crosshair reticle.</li>
+              <li><strong>Tangent / Fine-Motion Screws:</strong> Allow slow, accurate micro-adjustments when locking onto a target.</li>
+            </ul>
+          </article>
+
+          <article class="doc-card">
+            <h3>3. Game Controls</h3>
+            <div class="controls-table">
+              <div><kbd>Mouse Click</kbd><span>Select stations, buttons, and instrument controls</span></div>
+              <div><kbd>Mouse Drag</kbd><span>Drag tripod to station; pan/tilt telescope in field view</span></div>
+              <div><kbd>A</kbd> / <kbd>D</kbd> or <kbd>←</kbd> / <kbd>→</kbd><span>Rotate instrument horizontally</span></div>
+              <div><kbd>W</kbd> / <kbd>S</kbd> or <kbd>↑</kbd> / <kbd>↓</kbd><span>Tilt telescope vertically</span></div>
+              <div><kbd>Shift</kbd> (Hold)<span>Fine-tuning precision mode</span></div>
+              <div><kbd>Spacebar</kbd><span>Lock target / confirm measurement</span></div>
+              <div><kbd>Enter</kbd><span>Submit calculation or survey answer</span></div>
+              <div><kbd>Esc</kbd><span>Pause game</span></div>
+            </div>
+          </article>
+
+          <article class="doc-card">
+            <h3>4. Scoring &amp; Progression</h3>
+            <p>
+              Earn up to <strong>3 Stars</strong> per level! Your score combines base points for accurate measurements,
+              precision bonuses for minimal angular error, time bonuses, and a <strong>No-Mistake Bonus</strong>.
+              Completing a level unlocks the next mission, and your best scores are saved automatically.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SURVEYING INSTRUCTIONS ==================== -->
+    <section id="screen-instructions" class="screen" aria-label="Surveying Instructions">
+      <header class="screen-header">
+        <button class="btn btn-back" data-nav="menu">← Back to Menu</button>
+        <h2>Surveying Instructions &amp; Formulas</h2>
+        <button class="btn btn-secondary btn-sm" data-nav="levels">Choose Level →</button>
+      </header>
+      <div class="doc-container">
+        <div class="doc-grid">
+          <article class="doc-card">
+            <h3>A. Setup &amp; Levelling Procedure</h3>
+            <ol class="styled-list">
+              <li>Select a stable, clear survey station marker.</li>
+              <li>Place the tripod centered roughly over the station nail.</li>
+              <li>Mount the theodolite securely onto the tripod head.</li>
+              <li>Adjust tripod leg lengths for rough levelling and comfortable height.</li>
+              <li>Use the <strong>3 foot screws</strong> to center the bubble inside the bullseye ring.</li>
+              <li>Verify the <strong>plumb bob</strong> aligns with the station point and focus the eyepiece/objective.</li>
+            </ol>
+          </article>
+
+          <article class="doc-card">
+            <h3>B. Horizontal Angle Measurement</h3>
+            <p>
+              Aim at Target 1 and record the first horizontal circle reading <code>R₁</code>. Rotate clockwise to Target 2
+              and record <code>R₂</code>.
+            </p>
+            <div class="formula-box">
+              Horizontal Angle = (R₂ − R₁ + 360°) mod 360°
+            </div>
+            <p class="muted-note">
+              Example: If <code>R₁ = 340°</code> and <code>R₂ = 25°</code>, the instrument crossed <code>0°/360°</code>:
+              <code>25° − 340° + 360° = 45°</code>.
+            </p>
+          </article>
+
+          <article class="doc-card">
+            <h3>C. Vertical Angle &amp; Elevation</h3>
+            <p>
+              Align the horizontal crosshair with the target prism/beacon and record the vertical angle <code>α</code>
+              (+ above horizon, − below horizon). Given horizontal distance <code>D</code>, instrument height <code>HI</code>,
+              and target height <code>HT</code>:
+            </p>
+            <div class="formula-box">
+              ΔH = D × tan(α) + HI − HT
+            </div>
+            <p class="muted-note">
+              When <code>HI</code> and <code>HT</code> are equal (or omitted), this simplifies to
+              <code>ΔH = D × tan(α)</code>.
+            </p>
+          </article>
+
+          <article class="doc-card">
+            <h3>D. Common Surveying Mistakes</h3>
+            <ul class="styled-list">
+              <li><strong>Unlevelled Instrument:</strong> Causes systematic errors in both horizontal and vertical angles.</li>
+              <li><strong>Parallax / Out-of-Focus Lens:</strong> Leads to crosshair drift and inaccurate target locking.</li>
+              <li><strong>360° Wraparound Error:</strong> Subtracting <code>R₂ − R₁</code> without adding <code>360°</code> when crossing North (0°).</li>
+              <li><strong>Degrees vs Radians:</strong> Computing <code>tan(α)</code> in radians instead of degrees!</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SETTINGS ==================== -->
+    <section id="screen-settings" class="screen" aria-label="Settings">
+      <header class="screen-header">
+        <button class="btn btn-back" data-nav="menu">← Back to Menu</button>
+        <h2>Settings</h2>
+        <div></div>
+      </header>
+      <div class="settings-container">
+        <div class="settings-card">
+          <div class="setting-row">
+            <div>
+              <h4>Sound Effects</h4>
+              <p>Enable audio feedback for clicks, adjustments, locks, and level completion.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setting-sound" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <h4>Master Volume</h4>
+              <p>Adjust sound effect volume level.</p>
+            </div>
+            <div class="range-wrap">
+              <input type="range" id="setting-volume" min="0" max="100" value="70" />
+              <span id="setting-volume-val">70%</span>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <h4>Angle Display Format</h4>
+              <p>Choose between Degrees-Minutes-Seconds (DMS) or Decimal Degrees.</p>
+            </div>
+            <select id="setting-angle-format" class="select-input">
+              <option value="dms">DMS (045° 30' 00")</option>
+              <option value="decimal">Decimal (45.500°)</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <h4>Gameplay Hints</h4>
+              <p>Show helpful surveying tips and step guidance during missions.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setting-hints" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row danger-row">
+            <div>
+              <h4>Reset Campaign Progress</h4>
+              <p>Clear all saved scores, stars, and unlocked levels.</p>
+            </div>
+            <button id="btn-reset-progress" class="btn btn-danger btn-sm">Reset Progress</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <section id="screen-game" class="screen" aria-label="Gameplay">
+      <!-- Top HUD -->
+      <header class="game-hud">
+        <div class="hud-left">
+          <button id="btn-pause" class="btn btn-hud" title="Pause (Esc)">☰ Pause</button>
+          <div class="hud-level-info">
+            <span class="hud-badge" id="hud-level-badge">LEVEL 1</span>
+            <strong id="hud-level-title">Theodolite Setup &amp; Levelling</strong>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-stat">
+            <span class="stat-label">Station</span>
+            <span class="stat-val" id="hud-station">NONE</span>
+          </div>
+          <div class="hud-stat">
+            <span class="stat-label">Score</span>
+            <span class="stat-val accent-orange" id="hud-score">0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="stat-label">Mistakes</span>
+            <span class="stat-val" id="hud-mistakes">0</span>
+          </div>
+          <div class="hud-stat">
+            <span class="stat-label">Time</span>
+            <span class="stat-val" id="hud-timer">00:00</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button id="btn-hint" class="btn btn-hud btn-hint">💡 Hint</button>
+        </div>
+      </header>
+
+      <!-- Main Gameplay Body -->
+      <div class="game-workspace">
+        <!-- Left: 2D Canvas + On-Screen Controls -->
+        <div class="canvas-stage">
+          <canvas id="sim-canvas" width="960" height="620"></canvas>
+
+          <!-- Live Beginner-Friendly Step Guide -->
+          <div id="step-guide-banner" class="step-guide-banner">
+            <span class="step-guide-badge">NEXT STEP</span>
+            <span id="step-guide-text">Follow the instructions on the right panel.</span>
+          </div>
+
+          <!-- Floating Feedback Banner -->
+          <div id="feedback-toast" class="feedback-toast hidden" role="status"></div>
+
+          <!-- Hint Banner -->
+          <div id="hint-banner" class="hint-banner hidden">
+            <span class="hint-icon">💡</span>
+            <span id="hint-text">Hint goes here</span>
+            <button id="btn-close-hint" class="hint-close" aria-label="Close hint">✕</button>
+          </div>
+
+          <!-- On-Screen Instrument Controls Overlay -->
+          <div class="onscreen-controls" id="onscreen-controls">
+            <div class="dpad-group">
+              <button class="ctrl-btn" id="ctrl-up" title="Tilt Up (W / ↑)">▲</button>
+              <div class="dpad-mid">
+                <button class="ctrl-btn" id="ctrl-left" title="Rotate Left (A / ←)">◀</button>
+                <button class="ctrl-btn ctrl-lock" id="ctrl-lock" title="Lock Target (Space)">LOCK</button>
+                <button class="ctrl-btn" id="ctrl-right" title="Rotate Right (D / →)">▶</button>
+              </div>
+              <button class="ctrl-btn" id="ctrl-down" title="Tilt Down (S / ↓)">▼</button>
+            </div>
+            <div class="ctrl-extras">
+              <button class="btn btn-xs btn-toggle" id="ctrl-fine-mode" title="Hold Shift for fine control">
+                Fine: OFF
+              </button>
+              <button class="btn btn-xs btn-toggle" id="ctrl-eyepiece-zoom" title="Toggle zoomed reticle view">
+                Reticle: ON
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Dedicated Theodolite Simulation Interface -->
+        <aside class="instrument-panel">
+          <div class="panel-header">
+            <h3>THEODOLITE CONSOLE</h3>
+            <span class="status-pill" id="inst-setup-pill">SETUP REQUIRED</span>
+          </div>
+
+          <!-- Digital Angle Readouts -->
+          <div class="lcd-grid">
+            <div class="lcd-box">
+              <span class="lcd-label">HZ (Horizontal)</span>
+              <span class="lcd-value" id="readout-hz">000° 00' 00"</span>
+            </div>
+            <div class="lcd-box">
+              <span class="lcd-label">V (Vertical)</span>
+              <span class="lcd-value" id="readout-vt">+00° 00' 00"</span>
+            </div>
+          </div>
+
+          <!-- Status Indicators -->
+          <div class="status-grid">
+            <div class="status-item">
+              <span class="s-label">Direction</span>
+              <span class="s-val" id="readout-dir">N (0°)</span>
+            </div>
+            <div class="status-item">
+              <span class="s-label">Alignment</span>
+              <span class="s-val" id="readout-align">No Target</span>
+            </div>
+            <div class="status-item">
+              <span class="s-label">Bubble Level</span>
+              <span class="s-val" id="readout-bubble">Unlevelled</span>
+            </div>
+            <div class="status-item">
+              <span class="s-label">Focus</span>
+              <span class="s-val" id="readout-focus">Sharp</span>
+            </div>
+          </div>
+
+          <!-- Interactive Task / Level-Specific Controls -->
+          <div class="task-panel" id="task-panel">
+            <!-- Dynamically populated per level -->
+          </div>
+
+          <!-- Measurement History -->
+          <div class="history-section">
+            <div class="history-header">
+              <h4>Measurement History</h4>
+              <span id="history-count">0 entries</span>
+            </div>
+            <div class="history-list" id="history-list">
+              <div class="history-empty">No measurements recorded yet.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== MODALS ==================== -->
+    <!-- Pause Modal -->
+    <div id="modal-pause" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2>Game Paused</h2>
+        <p class="modal-subtitle" id="pause-level-name">Level 1</p>
+        <div class="modal-actions-col">
+          <button id="btn-resume" class="btn btn-primary">Resume Mission</button>
+          <button id="btn-restart-level" class="btn btn-secondary">Restart Level</button>
+          <button id="btn-pause-instructions" class="btn btn-secondary">Surveying Instructions</button>
+          <button id="btn-pause-menu" class="btn btn-ghost">Return to Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Complete Modal -->
+    <div id="modal-complete" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card modal-complete-card">
+        <div class="complete-badge" id="complete-status-badge">MISSION COMPLETE</div>
+        <h2 id="complete-title">Level 1 Completed!</h2>
+        <div class="stars-row" id="complete-stars">★★★</div>
+
+        <div class="summary-stats">
+          <div class="sum-stat">
+            <span>Score Obtained</span>
+            <strong id="sum-score">0</strong>
+          </div>
+          <div class="sum-stat">
+            <span>Accuracy</span>
+            <strong id="sum-accuracy">100%</strong>
+          </div>
+          <div class="sum-stat">
+            <span>Time Taken</span>
+            <strong id="sum-time">00:00</strong>
+          </div>
+          <div class="sum-stat">
+            <span>Correct / Mistakes</span>
+            <strong id="sum-counts">0 / 0</strong>
+          </div>
+        </div>
+
+        <p class="complete-feedback" id="complete-feedback"></p>
+
+        <div class="modal-actions-row">
+          <button id="btn-next-level" class="btn btn-primary">Next Level →</button>
+          <button id="btn-replay-level" class="btn btn-secondary">Replay</button>
+          <button id="btn-complete-menu" class="btn btn-ghost">Main Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (ordered for clean dependency loading on both file:// and http://) -->
+  <script defer src="js/math.js"></script>
+  <script defer src="js/sound.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/theodolite.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
